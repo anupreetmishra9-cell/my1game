@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Anupreet Candy Game</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+    overflow: hidden;
+}
+
+.background-text {
+    position: fixed;
+    top: 40%;
+    left: 20%;
+    font-size: 120px;
+    color: rgba(255,255,255,0.1);
+    transform: rotate(-30deg);
+    pointer-events: none;
+}
+
+.game-container {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(8, 50px);
+    grid-template-rows: repeat(8, 50px);
+    gap: 5px;
+    justify-content: center;
+    margin: 20px auto;
+}
+
+.candy {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.red { background: red; }
+.blue { background: blue; }
+.green { background: green; }
+.yellow { background: yellow; }
+.purple { background: purple; }
+
+.info {
+    font-size: 20px;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="background-text">Anupreet</div>
+
+<div class="game-container">
+    <div class="info">Level: <span id="level">1</span> |
+        Score: <span id="score">0</span> |
+        Target: <span id="target">100</span>
+    </div>
+    <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const grid = document.getElementById("grid");
+const width = 8;
+const colors = ["red", "blue", "green", "yellow", "purple"];
+let score = 0;
+let level = 1;
+let target = 100;
+
+let squares = [];
+let firstCandy = null;
+
+function createBoard() {
+    grid.innerHTML = "";
+    squares = [];
+    for (let i = 0; i < width * width; i++) {
+        const square = document.createElement("div");
+        square.setAttribute("draggable", true);
+        let randomColor = colors[Math.floor(Math.random() * colors.length)];
+        square.classList.add("candy", randomColor);
+        square.setAttribute("data-id", i);
+        grid.appendChild(square);
+        squares.push(square);
+    }
+}
+
+createBoard();
+
+grid.addEventListener("click", function(e) {
+    if (!e.target.classList.contains("candy")) return;
+
+    if (!firstCandy) {
+        firstCandy = e.target;
+        firstCandy.style.border = "3px solid white";
+    } else {
+        let secondCandy = e.target;
+        swapCandies(firstCandy, secondCandy);
+        firstCandy.style.border = "none";
+        firstCandy = null;
+        checkMatches();
+    }
+});
+
+function swapCandies(a, b) {
+    let temp = a.className;
+    a.className = b.className;
+    b.className = temp;
+}
+
+function checkMatches() {
+    for (let i = 0; i < squares.length; i++) {
+        if (i % width < width - 2) {
+            let match = [i, i+1, i+2];
+            let color = squares[i].classList[1];
+            if (color &&
+                squares[i+1].classList[1] === color &&
+                squares[i+2].classList[1] === color) {
+                    match.forEach(index => {
+                        squares[index].classList.remove(color);
+                        score += 10;
+                    });
+            }
+        }
+
+        if (i < width * (width-2)) {
+            let match = [i, i+width, i+width*2];
+            let color = squares[i].classList[1];
+            if (color &&
+                squares[i+width].classList[1] === color &&
+                squares[i+width*2].classList[1] === color) {
+                    match.forEach(index => {
+                        squares[index].classList.remove(color);
+                        score += 10;
+                    });
+            }
+        }
+    }
+    updateScore();
+}
+
+function updateScore() {
+    document.getElementById("score").innerText = score;
+
+    if (score >= target) {
+        if (level < 10) {
+            level++;
+            target += 100;
+            document.getElementById("level").innerText = level;
+            document.getElementById("target").innerText = target;
+            alert("Level " + level + " Start!");
+            createBoard();
+        } else {
+            alert("🎉 You Completed All 10 Levels!");
+        }
+    }
+}
+</script>
+
+</body>
+</html>
